@@ -1,0 +1,10 @@
+# Whole-word replacements applied to the TTS text only (captions keep correct spelling).
+GPS: "G P S"
+QR: "Q R"
+USGS: "U S G S"
+NOAA: "Noah"
+NWS: "N W S"
+ESA: "E S A"
+km: "kilometres"
+"°C": " degrees Celsius"
+"%": " percent"

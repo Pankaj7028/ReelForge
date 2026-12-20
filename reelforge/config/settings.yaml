@@ -1,0 +1,60 @@
+# ReelForge main settings. Edit freely; restart the app after changes.
+
+channel:
+  name: "Everyday Explained"
+  language: "en-IN"            # en-IN (Indian English). For Hinglish set hi-IN and adjust prompts/style_rules.
+  audience: "curious non-specialists in India, 16-35"
+  disclosure: "AI voice · illustrated graphics"
+
+platforms: [instagram, youtube]   # remove one to disable it
+
+run:
+  offline: false               # true = no network calls, fixture content, no publishing (demo / tests)
+  review_required: true        # final human review before publishing
+  auto_publish_if_score: null  # e.g. 9.0 to skip review for very high scoring videos (off by default)
+  sandbox_publish: false       # true = YouTube 'unlisted' + Instagram skipped (safe testing)
+
+video:
+  width: 1080
+  height: 1920
+  fps: 30
+  min_seconds: 25
+  max_seconds: 45
+  target_words: [75, 90]
+  wpm_range: [125, 170]
+  tail_seconds: 2.5            # source end card after narration
+  video_bitrate: "10M"
+  audio_bitrate: "192k"
+  lufs_target: -14.0
+  true_peak: -1.0
+
+captions:
+  max_chars_per_chunk: 32
+  max_words_per_chunk: 6
+  max_cps: 20
+
+gates:
+  topic_min_score: 8
+  topic_max_similarity: 85     # rapidfuzz token_set_ratio 0-100 against past topics
+  script_min_avg: 8.5
+  script_min_item: 7
+  image_min_score: 8
+  render_min_score: 8.5
+  voice_max_wer: 0.08
+  loops:
+    research: 2
+    script: 3
+    voice: 2
+    image: 2
+    render: 2
+    topic: 3
+
+budget:
+  monthly_cap_inr: 500
+  soft_ratio: 0.8              # above this share of the cap, use free providers only
+
+alignment:
+  whisper_model: "base.en"     # tiny.en / base.en / small.en (bigger = slower, more accurate)
+
+research:
+  reader_fallback: true        # use r.jina.ai (public URL only) when a source blocks plain downloads

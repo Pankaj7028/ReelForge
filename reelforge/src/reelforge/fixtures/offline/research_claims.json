@@ -1,0 +1,20 @@
+{
+  "answer_one_line": "Water vapour in the air condenses into droplets when the cold bottle cools nearby air below its dew point.",
+  "takeaway": "Those drops were already in the air, as invisible water vapour.",
+  "strongest_exception": "In very dry air the bottle may not cool the air to its dew point, so no drops form.",
+  "claims": [
+    {"id": "C1", "text": "Condensation is water vapour in the air changing into liquid water.", "source_ids": ["S1"],
+     "quotes": {"S1": "Condensation is the process by which water vapor in the air is changed into liquid water."}, "caveat": ""},
+    {"id": "C2", "text": "A cold surface cools the air touching it.", "source_ids": ["S1"],
+     "quotes": {"S1": "the air touching the surface cools down"}, "caveat": ""},
+    {"id": "C3", "text": "The water on the outside came from the air, not through the container.", "source_ids": ["S1"],
+     "quotes": {"S1": "The water on the outside of the glass did not leak through it; it came from the air."}, "caveat": ""},
+    {"id": "C4", "text": "The dew point is the temperature at which cooled air reaches saturation.", "source_ids": ["S2"],
+     "quotes": {"S2": "It is the temperature to which air must be cooled in order to reach saturation"}, "caveat": "assumes constant pressure and moisture"},
+    {"id": "C5", "text": "Cooling air below its dew point makes some vapour condense into liquid water.", "source_ids": ["S1", "S2"],
+     "quotes": {"S2": "When air is cooled below its dew point, some of the water vapor condenses into liquid water",
+                "S1": "some of the vapor turns into tiny droplets of liquid water on the outside of the glass"}, "caveat": ""},
+    {"id": "C6", "text": "Glasses fog up when you step from cool air into warm, humid air.", "source_ids": ["S1"],
+     "quotes": {"S1": "The same thing happens when your glasses fog up as you walk from a cool, air-conditioned room into warm, humid air outside."}, "caveat": ""}
+  ]
+}

@@ -1,0 +1,64 @@
+# Provider chains. The first available provider is used; failures fall through to the next.
+# Secrets are NOT stored here - use `reelforge secrets set <NAME>` or the Setup page.
+
+llm:
+  roles:
+    writer: [gemini, groq, openrouter, ollama]
+    critic: [groq, gemini, openrouter, ollama]     # different model family from the writer when possible
+    research: [gemini]                              # needs Google Search grounding
+    vision: [gemini]                                # image + video understanding
+  gemini:
+    # First model in this list that your key can access is used (checked via ListModels).
+    preferred_models: ["gemini-helium", "gemini-3.8-flash", "gemini-4-neon", "gemini-2.5-flash", "gemini-flash-latest"]
+    base_url: "https://generativelanguage.googleapis.com/v1beta"
+  groq:
+    base_url: "https://api.groq.com/openai/v1"
+    # Llama 3.3 70B was retired for developer-tier accounts in August 2026.
+    # GPT-OSS 20B is the lower-cost active replacement for the independent critic.
+    model: "openai/gpt-oss-20b"
+  openrouter:
+    base_url: "https://openrouter.ai/api/v1"
+    model: "meta-llama/llama-3.3-70b-instruct:free"
+  ollama:
+    base_url: "http://localhost:11434/v1"
+    model: "qwen2.5:7b-instruct"
+  timeout_seconds: 180
+
+tts:
+  chain: [sarvam, kokoro, say, sapi]   # say = macOS built-in voice, sapi = Windows built-in voice
+  sarvam:
+    model: "bulbul:v3"
+    speaker: "shubh"            # pinned narrator; audition with `reelforge voices`
+    pace: 1.0
+    sample_rate: 48000
+    inr_per_1000_chars: 3.0
+  kokoro:
+    voice: "am_michael"
+    model_dir: "data/models/kokoro"   # kokoro-v1.0.onnx + voices-v1.0.bin
+  say:
+    voice: "Rishi"              # macOS Indian English voice; falls back to the system default if missing
+    rate: 160                   # words per minute
+  sapi:
+    voice: null                 # Windows built-in voice (offline fallback, demo quality)
+    rate: 0
+
+images:
+  chain: [cloudflare, pexels, pixabay]
+  cloudflare:
+    model: "@cf/black-forest-labs/flux-1-schnell"
+    steps: 6
+  style_prefix: >-
+    Clean editorial illustration, soft flat shading, gentle grain, muted pastel palette,
+    single clear subject, uncluttered background, soft light from upper left,
+    no text, no letters, no logos, no watermarks, no human faces.
+
+instagram:
+  graph_version: "v27.0"
+  mode: "facebook_login"        # facebook_login (local file upload) | public_url (needs R2 secrets)
+  share_to_feed: true
+
+youtube:
+  category_id: "27"             # Education
+  default_privacy: "public"
+  made_for_kids: false
+  contains_synthetic_media: true

@@ -1,0 +1,16 @@
+{
+  "scenes": [
+    {"line_indices": [0], "component": "HookTitle", "props": {"title": "Where did these drops come from?", "kicker": "Sealed bottle", "emoji": "💧"},
+     "emphasis": ["drops"], "purpose": "Pose the puzzle"},
+    {"line_indices": [1], "component": "Compare", "props": {"left": {"title": "Leak?", "emoji": "🔒", "text": "Lid is sealed"}, "right": {"title": "Wipe it dry", "emoji": "🧻", "text": "Drops come back"}, "verdict": "Not from inside"},
+     "emphasis": ["sealed"], "purpose": "Rule out the common guess"},
+    {"line_indices": [2], "component": "Particles", "props": {"mode": "drift", "label": "water vapour (diagram)"},
+     "emphasis": ["invisible", "vapour"], "purpose": "Show vapour already in the air"},
+    {"line_indices": [3, 4], "component": "Gauge", "props": {"label": "Air next to the bottle", "unit": "°C", "from": 30, "to": 17, "mark": 20, "mark_label": "dew point"},
+     "emphasis": ["dew", "point"], "purpose": "Air cools to its dew point"},
+    {"line_indices": [5, 6], "component": "Particles", "props": {"mode": "condense", "label": "vapour → liquid", "wall_label": "cold bottle wall"},
+     "emphasis": ["liquid", "condensation"], "purpose": "Vapour condenses on the outside of the wall"},
+    {"line_indices": [7], "component": "IconCard", "props": {"emoji": "👓", "title": "Foggy glasses", "sub": "same effect on a humid day"},
+     "emphasis": ["fog"], "purpose": "Familiar payoff"}
+  ]
+}

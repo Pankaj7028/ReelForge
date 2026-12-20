@@ -1,0 +1,56 @@
+# Seed backlog from the playbook four-week calendar. The planner adds new ideas when < 10 remain.
+topics:
+  - question: "Why does a cold bottle get wet?"
+    series: everyday_science
+    visual_idea: "Sealed cold bottle; vapour dots gather outside the wall and condense."
+    seed_sources:
+      - "https://www.usgs.gov/water-science-school/science/condensation-and-water-cycle"
+      - "https://forecast.weather.gov/glossary.php?word=Dew+Point"
+  - question: "Why does GPS need four satellites?"
+    series: technology
+    visual_idea: "Phone pin with x, y, z axes, then a clock offset as the fourth unknown."
+    seed_sources:
+      - "https://spaceplace.nasa.gov/gps/en/"
+      - "https://www.esa.int/articles/about-us/directorates/resilience-navigation-and-connectivity/navigation/how-satellite-navigation-works"
+  - question: "Why did Greenwich become zero longitude?"
+    series: maps_history
+    visual_idea: "Spin a meridian on a globe; freeze on Washington 1884."
+    seed_sources:
+      - "https://www.rmg.co.uk/stories/time/what-prime-meridian-why-it-greenwich"
+      - "https://www.gutenberg.org/files/17759/17759-h/17759-h.htm"
+  - question: "Why can sunsets turn red?"
+    series: everyday_science
+    visual_idea: "Compare short noon path and long sunset path through the atmosphere."
+    seed_sources: ["https://www.weather.gov/fgz/SkyBlue"]
+  - question: "How can a damaged QR code still scan?"
+    series: technology
+    visual_idea: "Cover a patch of a QR code; error-correction codewords rebuild it."
+    seed_sources: ["https://www.qrcode.com/en/about/error_correction.html"]
+  - question: "Why does Greenland look so big on maps?"
+    series: maps_history
+    visual_idea: "Mercator vs equal-area map side by side, Greenland highlighted."
+    seed_sources: ["https://doc.esri.com/en/arcgis-pro/latest/help/mapping/properties/mercator.html"]
+  - question: "Why can you see the Moon in daylight?"
+    series: everyday_science
+    visual_idea: "Daytime sky matched to a Sun-Earth-Moon diagram."
+    seed_sources: ["https://science.nasa.gov/moon/top-moon-questions/"]
+  - question: "How can sound cancel sound?"
+    series: technology
+    visual_idea: "Microphone hears noise; opposite waveform added; flat line."
+    seed_sources: ["https://support.apple.com/en-in/108918"]
+  - question: "Why does the International Date Line zigzag?"
+    series: maps_history
+    visual_idea: "Trace the Pacific line beside two date cards."
+    seed_sources: ["https://oceanservice.noaa.gov/facts/international-date-line.html"]
+  - question: "Why do stars twinkle?"
+    series: everyday_science
+    visual_idea: "One light ray bending through turbulent air layers."
+    seed_sources: ["https://eso.org/public/teles-instr/technology/adaptive_optics/"]
+  - question: "How does an induction stove heat a pan?"
+    series: technology
+    visual_idea: "Coil, changing magnetic field, currents in the pan base."
+    seed_sources: ["https://www.energy.gov/articles/making-switch-induction-stoves-or-cooktops"]
+  - question: "Why will the year 2100 skip a leap day?"
+    series: maps_history
+    visual_idea: "Calendar flip; divisibility test by 4, 100 and 400."
+    seed_sources: ["https://aa.usno.navy.mil/faq/leap_years"]

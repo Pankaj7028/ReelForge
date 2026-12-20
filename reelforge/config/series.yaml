@@ -1,0 +1,20 @@
+rotation: [everyday_science, technology, maps_history]
+
+series:
+  everyday_science:
+    label: "Everyday Science"
+    color: "#AAEFCA"
+    hashtags: ["#science", "#everydayscience", "#explained", "#physics", "#didyouknow"]
+  technology:
+    label: "Technology"
+    color: "#BDE6F6"
+    hashtags: ["#technology", "#howitworks", "#explained", "#tech", "#engineering"]
+  maps_history:
+    label: "Maps & History"
+    color: "#FFCEA7"
+    hashtags: ["#history", "#maps", "#geography", "#explained", "#didyouknow"]
+
+palette:
+  ink: "#102C36"
+  focus: "#FF784B"
+  paper: "#F7F4EE"

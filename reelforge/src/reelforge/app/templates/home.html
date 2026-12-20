@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="grid g2">
+  <div class="card">
+    <h1>Today's video</h1>
+    {% if awaiting %}
+      <p>A video is waiting for your review.</p>
+      <a class="btn btn-primary" href="/review/{{ awaiting }}">Review video →</a>
+    {% elif worker.state == 'running' %}
+      <p>ReelForge is working on <b>{{ worker.job }}</b>…</p>
+      <a class="btn btn-dark" href="/progress">Watch progress →</a>
+    {% else %}
+      {% if next_topic %}<p class="muted">Next planned topic (final choice is made after scoring):</p>
+      <p style="font-size:20px;font-weight:700">{{ next_topic.question }}</p>{% endif %}
+      <p class="muted small">Once you click Start, everything runs automatically — research, script, review loops, voice,
+        visuals, render and AI quality checks. You'll be notified when the video is ready for your final review.</p>
+      <button id="start" class="btn btn-primary" {% if blocking %}disabled{% endif %}>▶ Start today's video</button>
+      {% if blocking %}<p class="small" style="color:#d64545">Fix the red items in the health check first (Setup page).</p>{% endif %}
+    {% endif %}
+    <h3>Budget this month</h3>
+    <div class="bar"><div style="width: {{ [100, (spent / cap * 100)|round]|min }}%"></div></div>
+    <p class="small muted">₹{{ '%.0f'|format(spent) }} of ₹{{ cap }} cap</p>
+  </div>
+  <div class="card">
+    <h2>Health check</h2>
+    <div class="checks">
+      {% for c in checks %}
+      <div><span class="dot {{ c.status }}"></span><div><b>{{ c.name }}</b><br><span class="small muted">{{ c.detail }}</span></div></div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+<script>
+const b = document.getElementById('start');
+if (b) b.onclick = async () => {
+  b.disabled = true; b.textContent = 'Starting…';
+  await fetch('/api/start', {method: 'POST'});
+  location.href = '/progress';
+};
+</script>
+{% endblock %}

@@ -1,0 +1,7 @@
+{
+  "scores": [
+    {"question": "Why does a cold bottle get wet?", "curiosity": 2, "evidence": 2, "visible_cause": 2, "relevance": 2, "feasibility": 2, "blocked": false, "note": "Classic, visual, well sourced"},
+    {"question": "Why can sunsets turn red?", "curiosity": 2, "evidence": 2, "visible_cause": 2, "relevance": 2, "feasibility": 1, "blocked": false, "note": ""},
+    {"question": "Why can you see the Moon in daylight?", "curiosity": 2, "evidence": 2, "visible_cause": 1, "relevance": 2, "feasibility": 2, "blocked": false, "note": ""}
+  ]
+}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block body %}
+{% set g = ep.gates %}
+<div class="grid g-review">
+  <div>
+    <div class="card" style="padding:14px">
+      <div class="phone">
+        {% if ep.has_video %}
+        <video id="v" controls preload="auto" src="/media/{{ ep.id }}/renders/final.mp4?r={{ ep.state.revision }}"></video>
+        {% else %}<p>No video file.</p>{% endif %}
+        <div class="overlay" id="ov"><div class="t"></div><div class="r"></div><div class="b"></div></div>
+      </div>
+      <p class="small">
+        <label><input type="checkbox" onchange="document.getElementById('ov').classList.toggle('on', this.checked)"> Show app UI zones</label>
+        &nbsp; <label><input type="checkbox" onchange="document.getElementById('v').muted = this.checked"> Muted</label>
+      </p>
+      {% if ep.revisions %}<p class="small">Previous cuts:
+        {% for r in ep.revisions %}<a href="/media/{{ ep.id }}/renders/{{ r }}" target="_blank">{{ r }}</a> {% endfor %}</p>{% endif %}
+    </div>
+  </div>
+  <div>
+    <div class="card">
+      <span class="muted small">{{ ep.id }} · revision {{ ep.state.revision }} · status {{ ep.state.status }}</span>
+      <h1>{{ ep.topic.question }}</h1>
+      {% if ep.state.status == 'awaiting_review' %}
+      <form method="post" action="/api/approve/{{ ep.id }}" style="display:inline">
+        <button class="btn btn-primary">✔ Approve & publish{% if offline %} (demo: no upload){% endif %}</button>
+      </form>
+      <a class="btn btn-light" href="#changes">✎ Request changes</a>
+      <form method="post" action="/api/reject/{{ ep.id }}" style="display:inline" onsubmit="return confirm('Discard this topic?')">
+        <button class="btn btn-danger">✖ Reject topic</button>
+      </form>
+      {% elif ep.posts %}
+      <p>Published:
+        {% if ep.posts.instagram and ep.posts.instagram.permalink %}<a href="{{ ep.posts.instagram.permalink }}" target="_blank">Instagram</a>{% endif %}
+        {% if ep.posts.youtube and ep.posts.youtube.url %} · <a href="{{ ep.posts.youtube.url }}" target="_blank">YouTube</a>{% endif %}</p>
+      {% endif %}
+      {% if g.G7_compliance %}<p class="small" style="margin-top:14px">ℹ️ {{ g.G7_compliance.details.instagram_ai_label }}</p>{% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Quality scorecard</h2>
+      {% for name, r in g.items() %}
+      <div>
+        <div class="gate">
+          <span><b>{{ name.replace('_', ' ') }}</b>{% if r.loops %} <span class="small muted">({{ r.loops }} fix loops)</span>{% endif %}
+            {% if r.details.accepted_below_bar %}<span class="pill warn">accepted below bar</span>{% endif %}</span>
+          <span>{% if r.score is not none %}{{ r.score }} {% endif %}<span class="pill {{ 'ok' if r.passed else 'warn' }}">{{ 'PASS' if r.passed else 'CHECK' }}</span></span>
+        </div>
+        {% if r.issues %}<ul class="issues">{% for i in r.issues[:6] %}<li>{{ i }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+      {% endfor %}
+      {% if g.G6_final_review and g.G6_final_review.details.understood_answer %}
+      <p class="small"><b>AI viewer understood:</b> “{{ g.G6_final_review.details.understood_answer }}”</p>{% endif %}
+      {% if ep.voice %}<p class="small muted">Voice: {{ ep.voice.provider }}/{{ ep.voice.voice }} · {{ '%.1f'|format(ep.voice.seconds) }}s · {{ ep.voice.wpm|round|int }} wpm · {{ ep.voice.lufs }} LUFS</p>{% endif %}
+    </div>
+
+    {% if ep.script_review.revision_brief %}
+    <div class="card">
+      <h2>Script revision brief</h2>
+      <p class="small muted">Best attempt {{ ep.script_review.best_attempt }} · target average {{ ep.script_review.score_targets.average }}/10 · target item score {{ ep.script_review.score_targets.item }}/10</p>
+      <ol class="issues">{% for item in ep.script_review.revision_brief %}<li>{{ item }}</li>{% endfor %}</ol>
+    </div>
+    {% endif %}
+
+    <div class="card" id="changes">
+      <h2>Request changes</h2>
+      <form method="post" action="/api/feedback/{{ ep.id }}">
+        <textarea name="notes" placeholder="e.g. The hook is slow. Scene 3 diagram is confusing — show the vapour more clearly. Use a warmer ending." required></textarea>
+        <p><label><input type="checkbox" name="keep_global" value="true" checked> Also learn general preferences from these notes for future videos</label></p>
+        <button class="btn btn-dark">Revise video</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <h2>Caption & titles</h2>
+      <h3>Instagram caption</h3><pre class="caption">{{ ep.package.ig_caption }}</pre>
+      <h3>YouTube title</h3><pre class="caption">{{ ep.package.yt_title }}</pre>
+      <h3>YouTube description</h3><pre class="caption">{{ ep.package.yt_description }}</pre>
+    </div>
+
+    <div class="card script">
+      <h2>Script</h2>
+      {% for ln in ep.script.lines %}<p>{{ loop.index0 }}. {{ ln.text }} <span class="small muted">{{ ln.claim_ids|join(', ') }}</span></p>{% endfor %}
+      {% if ep.frames %}<h3>Scenes</h3><div class="thumbs">{% for f in ep.frames %}<img src="/media/{{ ep.id }}/frames/{{ f }}">{% endfor %}</div>{% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Evidence</h2>
+      {% for c in ep.evidence.claims %}
+      <div class="claim"><span class="pill {{ 'ok' if c.status == 'supported' else 'warn' }}">{{ c.id }} {{ c.status }}</span> {{ c.text }}
+        {% for sid, q in c.quotes.items() %}<div class="muted small">↳ {{ sid }}{{ ' ✔' if c.verified.get(sid) else ' ✘' }}: “{{ q }}”</div>{% endfor %}</div>
+      {% endfor %}
+      <h3>Sources</h3>
+      <ul class="small">{% for s in ep.evidence.sources %}<li>{{ s.id }} · <b>{{ s.tier }}</b> · <a href="{{ s.url }}" target="_blank">{{ s.title or s.url }}</a></li>{% endfor %}</ul>
+      {% if ep.assets %}<h3>Asset rights</h3><ul class="small">{% for a in ep.assets %}<li>{{ a.file }} — {{ a.provider }} — {{ a.licence }} {{ a.attribution }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

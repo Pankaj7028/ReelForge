@@ -1,0 +1,21 @@
+{
+  "hook_candidates": [
+    "Where did these drops come from?",
+    "This bottle is sealed. So why is it wet?",
+    "I just dried this bottle. Why is it wet again?",
+    "Nothing leaked. So where is this water from?",
+    "Your cold drink is pulling water out of thin air."
+  ],
+  "hook": "Where did these drops come from?",
+  "lines": [
+    {"text": "Where did these drops come from?", "claim_ids": []},
+    {"text": "The lid is sealed. Wipe the bottle dry, and the drops come back.", "claim_ids": ["C3"]},
+    {"text": "Those drops came from invisible water vapour in the air around you.", "claim_ids": ["C1", "C3"]},
+    {"text": "The bottle cools the air right next to it.", "claim_ids": ["C2"]},
+    {"text": "When that air reaches its dew point, it's saturated.", "claim_ids": ["C4"]},
+    {"text": "Cool it a little more, and some of that vapour turns into liquid on the bottle.", "claim_ids": ["C5"]},
+    {"text": "That's condensation.", "claim_ids": ["C1"]},
+    {"text": "It's also why cold glasses fog up when you step outside into warm, humid air.", "claim_ids": ["C6"]}
+  ],
+  "takeaway": "Those drops were already in the air, as invisible water vapour."
+}

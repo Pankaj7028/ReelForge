@@ -1,0 +1,27 @@
+{
+  "name": "reelforge-renderer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "ReelForge Remotion renderer (house-style components)",
+  "scripts": {
+    "studio": "remotion studio src/index.ts",
+    "typecheck": "tsc --noEmit",
+    "render": "remotion render src/index.ts Reel"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.550",
+    "@remotion/google-fonts": "4.0.550",
+    "d3-geo": "3.1.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.550",
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  },
+  "devDependencies": {
+    "@types/d3-geo": "^3.1.1",
+    "@types/react": "^19.3.4",
+    "@types/topojson-client": "^3.1.5",
+    "typescript": "^7.1.2"
+  }
+}

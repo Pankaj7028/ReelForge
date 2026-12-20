@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card">
+  <h1 id="title">Working…</h1>
+  <p id="msg" class="muted">{{ worker.message }}</p>
+  <div id="cta" style="margin:14px 0"></div>
+  <div class="log" id="log"></div>
+  <p class="small muted">You can close this tab — the work continues. A Windows notification appears when it's done.</p>
+</div>
+<script>
+async function poll() {
+  const r = await fetch('/api/status'); const s = await r.json();
+  const titles = {running: 'Working on ' + s.job + '…', done: s.job + ' finished ✔', error: 'Stopped with an error', paused: 'Paused', idle: 'Idle'};
+  document.getElementById('title').textContent = titles[s.state] || s.state;
+  document.getElementById('msg').textContent = s.message || '';
+  const log = document.getElementById('log');
+  log.innerHTML = s.log.map(l => `<div>${l.ts}  [${l.stage}]  ${l.msg.replace(/</g,'&lt;')}</div>`).join('');
+  log.scrollTop = log.scrollHeight;
+  const cta = document.getElementById('cta');
+  if (s.state !== 'running') {
+    if (s.awaiting) cta.innerHTML = `<a class="btn btn-primary" href="/review/${s.awaiting}">Review video →</a>`;
+    else if (s.state === 'error' || s.state === 'paused') cta.innerHTML = `<a class="btn btn-dark" href="/">Back — Start again resumes from the last checkpoint</a>`;
+    else cta.innerHTML = `<a class="btn btn-dark" href="/history">See history →</a>`;
+    return;
+  }
+  setTimeout(poll, 2000);
+}
+poll();
+</script>
+{% endblock %}

@@ -1,0 +1,3 @@
+﻿https://www.usgs.gov/water-science-school/science/condensation-and-water-cycle
+[Offline demo fixture text, written for testing. Not a copy of the source page.]
+Condensation is the process by which water vapor in the air is changed into liquid water. When a cold surface such as a glass of iced drink sits in warm, humid air, the air touching the surface cools down. Cooler air cannot hold as much water vapor, so some of the vapor turns into tiny droplets of liquid water on the outside of the glass. The water on the outside of the glass did not leak through it; it came from the air. The same thing happens when your glasses fog up as you walk from a cool, air-conditioned room into warm, humid air outside.

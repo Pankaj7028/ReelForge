@@ -1,0 +1,15 @@
+# Global style rules learned from your review notes. Injected into writer + reviewer prompts.
+# Each rule: {rule: "...", added: "YYYY-MM-DD", source_episode: "..."}
+rules:
+  - rule: "Open on the puzzling result or object, never a greeting or channel intro."
+    added: "2026-12-20"
+    source_episode: "playbook"
+  - rule: "Give the short answer within the first third, then show the mechanism in two steps."
+    added: "2026-12-20"
+    source_episode: "playbook"
+  - rule: "End by connecting to a familiar everyday example; no calls to like/follow in the narration."
+    added: "2026-12-20"
+    source_episode: "playbook"
+  - rule: "Plain spoken Indian English, short sentences, no hype words like 'mind-blowing' or 'insane'."
+    added: "2026-12-20"
+    source_episode: "playbook"

@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ReelForge</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <b>🎬 ReelForge</b>
+  <a href="/">Today</a>
+  <a href="/history">History</a>
+  <a href="/setup">Setup</a>
+  {% if offline %}<span class="badge">OFFLINE DEMO MODE</span>{% endif %}
+  <span style="margin-left:auto" class="muted small">{{ channel }}</span>
+</header>
+<main>
+{% block body %}{% endblock %}
+</main>
+</body>
+</html>

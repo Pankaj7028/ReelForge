@@ -1,0 +1,3 @@
+﻿https://forecast.weather.gov/glossary.php?word=Dew+Point
+[Offline demo fixture text, written for testing. Not a copy of the source page.]
+Dew point: a measure of atmospheric moisture. It is the temperature to which air must be cooled in order to reach saturation, assuming air pressure and moisture content are constant. When air is cooled below its dew point, some of the water vapor condenses into liquid water, forming dew, fog or droplets on cold surfaces.

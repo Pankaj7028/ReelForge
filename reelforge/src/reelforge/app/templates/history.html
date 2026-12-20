@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="card">
+  <h2>Episodes</h2>
+  <form method="post" action="/api/analytics" style="float:right;margin-top:-44px"><button class="btn btn-light">↻ Pull analytics</button></form>
+  <table>
+    <tr><th>Episode</th><th>Question</th><th>State</th><th>Score</th><th>Cost</th><th>Links</th><th>Analytics</th></tr>
+    {% for e in episodes %}
+    <tr>
+      <td><a href="/review/{{ e.id }}">{{ e.id }}</a><br><span class="small muted">{{ e.series }}</span></td>
+      <td>{{ e.question }}</td>
+      <td>{{ e.state }}</td>
+      <td>{{ e.score if e.score is not none else '' }}</td>
+      <td>₹{{ '%.2f'|format(e.cost_inr or 0) }}</td>
+      <td class="small">{% if e.ig_permalink %}<a href="{{ e.ig_permalink }}" target="_blank">IG</a>{% endif %}
+        {% if e.yt_video_id %} <a href="https://youtube.com/shorts/{{ e.yt_video_id }}" target="_blank">YT</a>{% endif %}</td>
+      <td class="small">{% for a in e.analytics %}<div><b>{{ a.platform }} {{ a.win }}</b>: {% for k, v in a.metrics.items() %}{{ k }}={{ v }} {% endfor %}</div>{% endfor %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+<div class="grid g2">
+  <div class="card">
+    <h2>Spend this month: ₹{{ '%.2f'|format(month) }}</h2>
+    <table><tr><th>Provider</th><th>₹</th><th>Calls</th></tr>
+      {% for s in spend %}<tr><td>{{ s.provider }}</td><td>{{ s.inr }}</td><td>{{ s.calls }}</td></tr>{% endfor %}</table>
+    <h3>API calls today</h3>
+    <table><tr><th>Provider</th><th>Calls</th><th>Failures</th></tr>
+      {% for q in quota %}<tr><td>{{ q.provider }}</td><td>{{ q.calls }}</td><td>{{ q.failures }}</td></tr>{% endfor %}</table>
+  </div>
+  <div class="card">
+    <h2>Topic backlog</h2>
+    <table><tr><th>#</th><th>Status</th><th>Series</th><th>Question</th></tr>
+      {% for t in topics %}<tr><td>{{ t.id }}</td><td>{{ t.status }}</td><td>{{ t.series }}</td><td>{{ t.question }}<br><span class="small muted">{{ t.note }}</span></td></tr>{% endfor %}</table>
+  </div>
+</div>
+{% endblock %}

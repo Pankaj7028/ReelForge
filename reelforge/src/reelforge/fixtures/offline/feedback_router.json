@@ -1,0 +1,6 @@
+{
+  "actions": [
+    {"scope": "episode", "target": "scene_2", "action": "Make the vapour dots larger and add a short label explaining they are invisible in real life.", "rule": ""},
+    {"scope": "global", "target": "", "action": "", "rule": "Label every diagram that shows invisible things as a diagram."}
+  ]
+}

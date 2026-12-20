@@ -1,0 +1,30 @@
+# Topics containing any of these terms are rejected (case-insensitive substring match).
+terms:
+  - medicine
+  - medical
+  - disease
+  - cure
+  - diet
+  - weight loss
+  - vaccine
+  - cancer
+  - covid
+  - invest
+  - stock market
+  - crypto
+  - bitcoin
+  - trading
+  - loan
+  - tax saving
+  - lawyer
+  - legal advice
+  - election
+  - political party
+  - prime minister
+  - religion
+  - caste
+  - war
+  - terror
+  - breaking news
+  - suicide
+  - weapon
