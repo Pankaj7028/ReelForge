@@ -58,6 +58,13 @@ def run_checks(db: DB, refresh_tokens: bool = True) -> list[Check]:
         ", ".join(critics) or "none", warn_only=True)
     add("Research grounding", bool(hub.chain("research")), "Gemini key needed for Google Search grounding",
         warn_only=True)
+    sw, sc = hub.chain("script_writer"), hub.chain("script_critic")
+    premium = bool(sw and sw[0].paid)
+    add("Script writer / critic", premium or None,
+        f"{sw[0].label if sw else 'none'} / {sc[0].label if sc else 'none'}"
+        + ("" if premium else "  (free models - see README 'Upgrading the AI models')"), warn_only=True)
+    if any(p.name == "openrouter" and p.paid for p in sw[:1] + sc[:1]):
+        out.extend(_openrouter_checks([p for p in sw[:1] + sc[:1] if p.name == "openrouter"]))
     tts = [p.name for p in tts_chain(Budget(db)) if p.available()]
     add("Narration (TTS)", bool(tts), ", ".join(tts))
     if tts and tts[0] in DEMO_VOICES:
@@ -97,6 +104,31 @@ def run_checks(db: DB, refresh_tokens: bool = True) -> list[Check]:
     b = Budget(db)
     add("Budget", b.spent() < b.cap, f"₹{b.spent():.0f} of ₹{b.cap:.0f} this month"
         + (" (free providers only)" if b.free_only() else ""), warn_only=True)
+    return out
+
+
+def _openrouter_checks(provs: list) -> list[Check]:  # type: ignore[type-arg]
+    """Remaining prepaid credit + model IDs exist (catches typos/renamed models before a run)."""
+    from . import secrets
+
+    out: list[Check] = []
+    key = secrets.get_secret("OPENROUTER_API_KEY")
+    try:
+        r = httpx.get("https://openrouter.ai/api/v1/credits", headers={"Authorization": f"Bearer {key}"}, timeout=15)
+        if r.status_code == 200:
+            d = r.json().get("data", {})
+            left = float(d.get("total_credits", 0)) - float(d.get("total_usage", 0))
+            out.append(Check("OpenRouter credit", "ok" if left > 0.5 else "warn",
+                             f"${left:.2f} left" + ("" if left > 0.5 else " - top up, or scripts use free models")))
+        else:
+            out.append(Check("OpenRouter credit", "warn", f"could not read balance (HTTP {r.status_code}); check the key"))
+        ids = {m["id"] for m in httpx.get("https://openrouter.ai/api/v1/models", timeout=20).json().get("data", [])}
+        for p in provs:
+            if p.model_name not in ids:
+                out.append(Check("OpenRouter model", "warn",
+                                 f"'{p.model_name}' not found - fix llm.roles in config/providers.yaml"))
+    except (httpx.HTTPError, ValueError) as e:
+        out.append(Check("OpenRouter", "warn", f"check failed: {str(e)[:100]}"))
     return out
 
 

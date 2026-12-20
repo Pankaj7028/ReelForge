@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Any, TypeVar
@@ -10,6 +11,18 @@ from pydantic import BaseModel
 from .. import paths
 
 T = TypeVar("T", bound=BaseModel)
+
+
+def _replace(src: Path, dst: Path, attempts: int = 8) -> None:
+    """Atomic rename; retried because antivirus/indexers on Windows briefly lock freshly written files."""
+    for i in range(attempts):
+        try:
+            src.replace(dst)
+            return
+        except PermissionError:
+            if i == attempts - 1:
+                raise
+            time.sleep(0.05 * (i + 1))
 
 
 class Episode:
@@ -58,7 +71,7 @@ class Episode:
         data = obj.model_dump() if isinstance(obj, BaseModel) else obj
         tmp = p.with_suffix(p.suffix + ".tmp")
         tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False), encoding="utf-8")
-        tmp.replace(p)
+        _replace(tmp, p)
         return p
 
     def read(self, name: str, model: type[T]) -> T:

@@ -70,7 +70,7 @@ class Pipeline:
         refresh_redaction()
 
     def _ctx(self, ep: Episode) -> Ctx:
-        return Ctx(ep=ep, db=self.db, cfg=self.cfg, llm=LLMHub(self.db), budget=Budget(self.db), progress=self.progress)
+        return Ctx(ep=ep, db=self.db, cfg=self.cfg, llm=LLMHub(self.db, ep.id), budget=Budget(self.db), progress=self.progress)
 
     # ---------------------------------------------------------------
     def resume_or_new(self) -> Episode:

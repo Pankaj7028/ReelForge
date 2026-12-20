@@ -15,6 +15,8 @@ def isolated_data(tmp_path, monkeypatch):
     from reelforge.config import reload_config
 
     monkeypatch.setenv("REELFORGE_OFFLINE", "1")
+    # Never read the developer's real keychain in tests (also avoids macOS Keychain prompts).
+    monkeypatch.setattr("reelforge.secrets.keyring.get_password", lambda *a, **k: None)
     paths.use_data_dir(tmp_path / "data")
     reload_config()
     yield

@@ -102,7 +102,7 @@ def run(ctx: Ctx) -> None:
         prompt = render_prompt("storyboard", lines=lines, series=topic.series, visual_idea=topic.visual_idea,
                                last_index=str(len(script.lines) - 1),
                                fix_notes=("Fix these problems:\n- " + "\n- ".join(notes)) if notes else "")
-        data, _ = ctx.llm.json("writer", LLMRequest(prompt=prompt, task="storyboard", temperature=0.6))
+        data, _ = ctx.llm.json("storyboard", LLMRequest(prompt=prompt, task="storyboard", temperature=0.6))
         scenes = []
         for k, s in enumerate(data.get("scenes", [])):
             scenes.append(Scene(idx=k, line_indices=[int(i) for i in s.get("line_indices", [])],

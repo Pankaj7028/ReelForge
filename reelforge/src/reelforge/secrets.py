@@ -16,7 +16,7 @@ SERVICE = "reelforge"
 KNOWN_SECRETS: dict[str, str] = {
     "GEMINI_API_KEY": "Google AI Studio API key (research, writing, review)",
     "GROQ_API_KEY": "Groq API key (free critic / fallback LLM)",
-    "OPENROUTER_API_KEY": "OpenRouter key (optional fallback LLM)",
+    "OPENROUTER_API_KEY": "OpenRouter key (premium script writer/critic, prepaid credit)",
     "SARVAM_API_KEY": "Sarvam AI key (Bulbul narration)",
     "CLOUDFLARE_ACCOUNT_ID": "Cloudflare account ID (Workers AI images)",
     "CLOUDFLARE_API_TOKEN": "Cloudflare API token with Workers AI permission",

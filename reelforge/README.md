@@ -245,7 +245,56 @@ Start ─► Preflight ─► Topic (G1) ─► Research (G2) ─► Script ⟲ 
 
 ## Costs
 
-Baseline is ₹0: Gemini, Groq, Cloudflare and Pexels free tiers, Kokoro or Windows voice, and free Meta/YouTube APIs. The recommended setup adds Sarvam narration at about ₹135 a month. A budget guard switches to free providers at 80% of `budget.monthly_cap_inr` (₹500) and stops paid calls at 100%.
+Baseline is ₹0: Gemini, Groq, Cloudflare and Pexels free tiers, Kokoro or Windows voice, and free Meta/YouTube APIs. The recommended setup adds Sarvam narration at about ₹135 a month, plus optional premium script models at about ₹90–270 a month (see [Upgrading the AI models](#upgrading-the-ai-models)). A budget guard switches to free providers at 80% of `budget.monthly_cap_inr` (₹500) and stops paid calls at 100%.
+
+## Upgrading the AI models
+
+The free models are good enough for research, captions and reviews. The **script** is what viewers notice, so that's where paid models help most. ReelForge sends only two tasks to a premium model: **script writing** and **script critique**. Everything else stays free.
+
+> **ChatGPT Plus, Google AI Pro and Claude Pro won't work.** Those are chat-app subscriptions and don't include API access. ReelForge needs **pay-as-you-go API credit**.
+
+### Recommended: OpenRouter prepaid credit ($5 to start, about ₹500)
+
+A single account and key gives access to every major model, and prepaid credit is a hard spending ceiling.
+
+| Role | Model (default in `config/providers.yaml`) | Price per 1M tokens (in / out) |
+| --- | --- | --- |
+| Script writer | `anthropic/claude-sonnet-5.5` | $2 / $10 |
+| Script critic (different model family, so the review is independent) | `openai/gpt-6.2-sol` | $2 / $10 |
+
+**Estimated cost:** about ₹3–9 per video (1–3 write-and-critique rounds), or roughly ₹90–270 a month at one video a day. A $5 top-up lasts about 2 months. The app records the **actual** cost of every call. See History → Spend.
+
+**Steps**
+1. Go to https://openrouter.ai, sign in, then **Credits → Add credits → $5**. Use a card with international transactions enabled; a small top-up fee applies. Leave **auto top-up off**.
+2. Go to **Keys → Create key**, name it `reelforge`, and set a **credit limit** (for example $5).
+3. Save the key on the app's **Setup** page as `OPENROUTER_API_KEY`, or run `.venv/bin/reelforge secrets set OPENROUTER_API_KEY`.
+4. Run `.venv/bin/reelforge preflight`. It should show
+   `Script writer / critic: openrouter:anthropic/claude-sonnet-5.5 / openrouter:openai/gpt-6.2-sol` and your remaining credit.
+5. Produce a video. The **G3 script** row of the scorecard shows which writer and critic were used.
+
+**How spending stays controlled**
+- Every paid call is charged to the monthly budget ledger, together with Sarvam voice costs.
+- At 80% of `budget.monthly_cap_inr` (₹500), the budget guard skips paid models, and scripts automatically fall back to the free chain (`gemini`, `groq`).
+- If the OpenRouter credit runs out, calls fail and the app falls back to free models; the run never stops.
+
+### Options
+
+| Goal | Change in `config/providers.yaml` → `llm.roles` |
+| --- | --- |
+| Cheaper critic (about 5× less) | `script_critic: ["openrouter:deepseek/deepseek-v4-pro", groq, gemini]` |
+| Best possible scripts (about 2× cost) | `script_writer: ["openrouter:anthropic/claude-opus-5.5", gemini, groq]` |
+| Better visual storyboards too (about +₹2 per video) | `storyboard: ["openrouter:anthropic/claude-sonnet-5.5", gemini, groq]` |
+| Back to fully free | delete the `openrouter:` entries, or remove the key |
+
+Model names change over time. Preflight warns if a configured model ID doesn't exist on OpenRouter. Browse the current models and prices at https://openrouter.ai/models. When you add a new paid model, add its price to `llm.prices_usd_per_m`; this is used only if the API doesn't report the cost.
+
+**Why not the Google Gemini paid tier?** Enabling billing on your Gemini key's project charges **every** Gemini call, including research grounding and the video review. It also needs a separate Google Cloud project to keep the free calls free. OpenRouter keeps the paid part limited to the script.
+
+### If scores are still low
+
+- Open `data/episodes/<id>/run.log` and look for `LLM gemini failed` or `Gemini model ... unavailable` lines. These mean the free model hit a daily quota, and the app fell back to a weaker model.
+- Read the G3 issues on the scorecard. If the critic is consistently stricter than your own judgement after about 5 videos, lower `gates.script_min_avg` in `config/settings.yaml` (for example to 8.0).
+- Use **Request changes** with "learn general preferences" ticked. Your rules are added to both the writer and the critic prompts.
 
 ## Development
 

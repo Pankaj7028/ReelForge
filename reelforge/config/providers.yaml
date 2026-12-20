@@ -2,14 +2,30 @@
 # Secrets are NOT stored here - use `reelforge secrets set <NAME>` or the Setup page.
 
 llm:
+  usd_inr: 100                 # conservative ₹/$ for the budget ledger (bank forex fees included)
   roles:
-    writer: [gemini, groq, openrouter, ollama]
-    critic: [groq, gemini, openrouter, ollama]     # different model family from the writer when possible
+    writer: [gemini, groq, openrouter, ollama]      # research extraction, packaging, ideas (free)
+    critic: [groq, gemini, openrouter, ollama]      # topic/storyboard reviews (free)
     research: [gemini]                              # needs Google Search grounding
     vision: [gemini]                                # image + video understanding
+    # Premium script quality - the part viewers actually notice. Entry syntax: provider or "provider:model".
+    # Paid entries are charged to the budget and skipped automatically when the budget guard goes free-only.
+    # Without an OPENROUTER_API_KEY these fall through to the free models listed after them.
+    script_writer: ["openrouter:anthropic/claude-sonnet-5.5", gemini, groq]
+    script_critic: ["openrouter:openai/gpt-6.2-sol", groq, gemini]     # different family = independent review
+    storyboard: [gemini, groq, openrouter, ollama]  # optional upgrade: put "openrouter:anthropic/claude-sonnet-5.5" first
+  prices_usd_per_m:            # [input, output] fallback when the API doesn't report cost (OpenRouter does)
+    anthropic/claude-sonnet-5.5: [2, 10]
+    anthropic/claude-opus-5.5: [4, 20]
+    openai/gpt-6.2-sol: [2, 10]
+    deepseek/deepseek-v4-pro: [0.88, 1.51]
+    gemini-4-neon: [3, 15]
+    gemini-4-carbon: [4, 20]
+    gemini-helium: [1.5, 7.5]
   gemini:
-    # First model in this list that your key can access is used (checked via ListModels).
-    preferred_models: ["gemini-helium", "gemini-3.8-flash", "gemini-4-neon", "gemini-2.5-flash", "gemini-flash-latest"]
+    paid: false                # true only if billing is enabled on this key's Google project
+    # First usable model is chosen; models unavailable to your key today are skipped automatically.
+    preferred_models: ["gemini-helium", "gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.6-flash"]
     base_url: "https://generativelanguage.googleapis.com/v1beta"
   groq:
     base_url: "https://api.groq.com/openai/v1"

@@ -50,13 +50,13 @@ def deterministic_issues(s: Script, ev: Evidence, lo: int, hi: int) -> list[str]
     return issues
 
 
-def critique(ctx: Ctx, topic: TopicCandidate, ev: Evidence, s: Script, rules: list[str]) -> dict[str, Any]:
+def critique(ctx: Ctx, topic: TopicCandidate, ev: Evidence, s: Script, rules: list[str]) -> tuple[dict[str, Any], str]:
     claims = "\n".join(f"{c.id}: {c.text}" for c in ev.supported_claims())
     script = "\n".join(f"{i}. {ln.text}  [claims: {', '.join(ln.claim_ids) or '-'}]" for i, ln in enumerate(s.lines))
     prompt = render_prompt("script_critic", question=topic.question, claims=claims, script=script,
                            style_rules="\n".join(f"- {r}" for r in rules))
-    data, _ = ctx.llm.json("critic", LLMRequest(prompt=prompt, task="script_critic", temperature=0.2))
-    return data
+    data, res = ctx.llm.json("script_critic", LLMRequest(prompt=prompt, task="script_critic", temperature=0.2))
+    return data, res.label
 
 
 def revision_brief(
@@ -139,7 +139,7 @@ def run(ctx: Ctx) -> None:
             language=ctx.cfg.get("channel.language"), question=topic.question, claims=claims,
             style_rules="\n".join(f"- {r}" for r in rules), min_words=str(lo), max_words=str(hi),
             fix_notes=("Fix these problems from the previous review:\n- " + "\n- ".join(notes)) if notes else "")
-        data, _ = ctx.llm.json("writer", LLMRequest(prompt=prompt, task="script_write", temperature=0.8))
+        data, wres = ctx.llm.json("script_writer", LLMRequest(prompt=prompt, task="script_write", temperature=0.8))
         lines = [ScriptLine(text=str(x.get("text", "")).strip(), claim_ids=list(x.get("claim_ids") or []))
                  for x in data.get("lines", []) if str(x.get("text", "")).strip()]
         s = Script(hook=str(data.get("hook", lines[0].text if lines else "")).strip(),
@@ -151,7 +151,7 @@ def run(ctx: Ctx) -> None:
             else:
                 s.lines.insert(0, ScriptLine(text=s.hook))
         det = deterministic_issues(s, ev, lo, hi)
-        crit = critique(ctx, topic, ev, s, rules)
+        crit, critic_label = critique(ctx, topic, ev, s, rules)
         scores = {k: float(v) for k, v in (crit.get("scores") or {}).items()}
         avg = sum(scores.values()) / len(scores) if scores else 0.0
         mn = min(scores.values()) if scores else 0.0
@@ -165,6 +165,7 @@ def run(ctx: Ctx) -> None:
         gate = GateResult(gate="G3_script", passed=passed, score=round(avg, 2), issues=det + s.critic_notes +
                           [f"Unsupported: {u}" for u in unsupported], fixes=brief,
                           details={"scores": scores, "words": s.word_count, "attempt": attempt,
+                                   "writer": wres.label, "critic": critic_label,
                                    "score_targets": {"average": min_avg, "item": min_item},
                                    "revision_brief": brief}, loops=attempt - 1)
         reviews.append({"attempt": attempt, "score": gate.score, "scores": scores, "words": s.word_count,
