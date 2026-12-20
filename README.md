@@ -2,7 +2,7 @@
 
 Turns one click into a researched, fact-checked, narrated and animated 9:16 explainer video, then publishes it to **Instagram Reels** and **YouTube Shorts** after your one-time review.
 
-This is the implementation of [ReelForge_Automation_Project_Plan.md](../ReelForge_Automation_Project_Plan.md). The editorial standard comes from [Reels_Plan_and_Architecture.md](../Reels_Plan_and_Architecture.md).
+This is the implementation of [docs/ReelForge_Automation_Project_Plan.md](docs/ReelForge_Automation_Project_Plan.md). The editorial standard comes from [docs/Reels_Plan_and_Architecture.md](docs/Reels_Plan_and_Architecture.md).
 
 ---
 
@@ -38,7 +38,8 @@ Try it with no accounts or keys:
 winget install astral-sh.uv            # Python manager
 winget install Gyan.FFmpeg             # video tools
 # Node.js 22+ is required (https://nodejs.org)
-cd reelforge
+git clone https://github.com/Pankaj7028/ReelForge.git
+cd ReelForge
 uv sync                                # Python dependencies
 cd renderer; npm install; cd ..        # Remotion renderer
 ```
@@ -86,7 +87,7 @@ No Sarvam key? Install the free local voice: `uv sync --extra kokoro` and then `
 
 ## macOS setup (Apple Silicon)
 
-This section is the complete Mac guide. It is written so that **you or an AI agent in VS Code** can follow it top to bottom. A typical prompt to the agent: *"Set up this project on my Mac by following the 'macOS setup' section of reelforge/README.md."*
+This section is the complete Mac guide. It is written so that **you or an AI agent in VS Code** can follow it top to bottom. A typical prompt to the agent: *"Set up this project on my Mac by following the 'macOS setup' section of README.md."*
 
 Target machine: MacBook Air M1, 16 GB RAM, 256 GB SSD. Expected time: about 15–20 minutes, mostly downloads.
 
@@ -106,16 +107,14 @@ All Python and Node packages have native Apple Silicon (arm64) builds pinned in 
 ### Folder layout expected
 
 ```
-~/ReelForge/
-├─ ReelForge_Automation_Project_Plan.md
-├─ Reels_Plan_and_Architecture.md
-└─ reelforge/            ← project root (this README); all commands below run from here
-   ├─ reelforge.command  ← macOS launcher (double-click)
-   ├─ scripts/setup-mac.sh
-   └─ ...
+~/ReelForge/              ← repository root (this README); all commands below run from here
+├─ reelforge.command      ← macOS launcher (double-click)
+├─ scripts/setup-mac.sh
+├─ docs/                  ← project plan and editorial playbook
+└─ ...
 ```
 
-If the project is somewhere else, that's fine. Run every command from the folder that contains this README.
+Get the code with `git clone https://github.com/Pankaj7028/ReelForge.git ~/ReelForge`. If the project is somewhere else, that's fine. Run every command from the folder that contains this README.
 
 ### Step-by-step
 
@@ -149,7 +148,7 @@ xattr -dr com.apple.quarantine . ; chmod +x reelforge.command scripts/*.sh
 uv sync --group dev
 (cd renderer && npm ci)
 (cd renderer && npx tsc --noEmit)
-.venv/bin/python -m pytest -q          # expect: 22 passed, 1 deselected
+.venv/bin/python -m pytest -q          # expect: all passed, 1 deselected (the e2e test)
 .venv/bin/reelforge preflight --offline
 ```
 
@@ -208,6 +207,7 @@ Keys are stored in the **macOS Keychain** (service name `reelforge`). The first 
 | Port 8765 is already in use | `.venv/bin/reelforge ui --port 8777` |
 | Demo voice sounds American | Install **Rishi**: System Settings → Accessibility → Spoken Content → System voice → Manage Voices → English (India). |
 | Whisper model download is slow or fails | It retries on the next run. Captions then fall back to estimated timing, and the run still completes. |
+| After `git pull`, an old `reelforge/` folder is left over (from before the app moved to the repository root) | It holds only untracked files. Move your data first with `mkdir -p data && mv reelforge/data/reelforge.db data/ 2>/dev/null; for d in episodes cache models voices; do [ -d reelforge/data/$d ] && mv reelforge/data/$d data/; done`. Then delete it with `rm -rf reelforge` and re-run `bash scripts/setup-mac.sh`. Keys in the Keychain are unaffected. |
 
 ## How it works
 
@@ -230,6 +230,7 @@ Start ─► Preflight ─► Topic (G1) ─► Research (G2) ─► Script ⟲ 
 | `src/reelforge/` | Engine, stages, providers, gates, web UI |
 | `renderer/` | Remotion (React) house-style component library and the `Reel` composition |
 | `data/` | `reelforge.db` (SQLite) and one folder per episode (evidence, script, audio, renders, logs) |
+| `docs/` | Project plan and the manual-pilot editorial playbook |
 
 ## CLI
 

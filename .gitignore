@@ -1,2 +1,17 @@
+# macOS
 .DS_Store
 **/.DS_Store
+
+# Python / tools
+.venv/
+.tmp/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+renderer/node_modules/
+renderer/out/
+data/*
+!data/backlog/
+.env
+*.log
