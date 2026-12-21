@@ -233,13 +233,18 @@ class GeminiProvider(LLMProvider):
         last: ProviderError | None = None
         for model in self.candidates():
             try:
-                return _with_retries(self.name, lambda m=model: call(m))
+                return _with_retries(self.name, lambda m=model: call(m), attempts=2)
             except ProviderError as e:
-                if self.fixed or not _model_unusable(e):
+                if self.fixed:
                     raise
-                log.info("Gemini model %s unavailable for this key today (%s); trying the next one",
-                         model, str(e)[:120])
-                self._mark_bad(model)
+                if _model_unusable(e):
+                    log.info("Gemini model %s unavailable for this key today (%s); trying the next one",
+                             model, str(e)[:120])
+                    self._mark_bad(model)
+                elif e.status in (500, 503, 504):
+                    log.info("Gemini model %s is overloaded (HTTP %s); trying the next model", model, e.status)
+                else:
+                    raise
                 last = e
         raise last or ProviderError(self.name, "no usable Gemini model for this key today")
 
@@ -282,6 +287,9 @@ class OpenAICompatProvider(LLMProvider):
             body["response_format"] = {"type": "json_object"}
         if self.name == "openrouter":
             body["usage"] = {"include": True}  # ask OpenRouter to report the exact cost of the call
+            # Without a cap OpenRouter reserves credit for the model's maximum output (e.g. 65k tokens),
+            # which fails with HTTP 402 on small balances. Scripts and reviews need far less.
+            body["max_tokens"] = int(get_config().p("llm.max_output_tokens", 6000))
 
         def call() -> LLMResult:
             r = httpx.post(f"{self.base}/chat/completions", json=body, timeout=self.timeout,
@@ -331,6 +339,7 @@ class LLMHub:
         self._cache: dict[str, LLMProvider | None] = {}
         self._avail: dict[str, bool] = {}
         self._offline = OfflineProvider()
+        self._disabled: dict[str, str] = {}  # provider label -> reason (credit/auth failures)
         self.calls: list[dict[str, Any]] = []
 
     def provider(self, entry: str) -> LLMProvider | None:
@@ -395,6 +404,9 @@ class LLMHub:
             if prov.paid and free_only:
                 errors.append(f"{prov.label}: skipped (budget guard: free providers only)")
                 continue
+            if prov.label in self._disabled:
+                errors.append(f"{prov.label}: skipped ({self._disabled[prov.label]})")
+                continue
             r = req
             if req.grounding and not prov.supports_grounding:
                 r = LLMRequest(**{**req.__dict__, "grounding": False})
@@ -409,7 +421,12 @@ class LLMHub:
             except ProviderError as e:
                 if self.db:
                     self.db.count_call(prov.name, failed=True)
-                log.warning("LLM %s failed for %s: %s", prov.label, req.task, str(e)[:300])
+                if e.status in (401, 402):  # bad key / no credit: won't fix itself during this run
+                    reason = "out of credit" if e.status == 402 else "key rejected"
+                    self._disabled[prov.label] = reason
+                    log.warning("LLM %s %s - using the next provider for the rest of this run", prov.label, reason)
+                else:
+                    log.warning("LLM %s failed for %s: %s", prov.label, req.task, str(e)[:300])
                 errors.append(str(e)[:200])
         raise AllProvidersFailed(f"All LLM providers failed for role={role} task={req.task}: {errors}")
 

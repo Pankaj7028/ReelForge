@@ -6,7 +6,7 @@ from typing import Any
 from ..models import Evidence, GateResult, Script, ScriptLine, TopicCandidate
 from ..providers.llm import LLMRequest
 from ..util import apply_lexicon, render_prompt, style_rules
-from .base import Ctx, SkipTopic
+from .base import Ctx, SkipTopic, StopRun
 
 HYPE = ("mind-blowing", "mind blowing", "insane", "you won't believe", "crazy", "shocking", "smash", "like and subscribe",
         "follow for more", "hey guys", "welcome back")
@@ -150,6 +150,12 @@ def run(ctx: Ctx) -> None:
                 s.hook = s.lines[0].text
             else:
                 s.lines.insert(0, ScriptLine(text=s.hook))
+        if not s.lines:  # malformed reply (e.g. a small fallback model): don't spend a critic call grading nothing
+            ctx.say("script", f"{wres.label} returned no script lines; retrying")
+            reviews.append({"attempt": attempt, "score": None, "scores": {}, "words": 0, "passed": False,
+                            "issues": [f"{wres.label} returned no script lines"], "revision_brief": []})
+            notes = ["Your previous reply had no script. Return the complete JSON with a non-empty \"lines\" array."]
+            continue
         det = deterministic_issues(s, ev, lo, hi)
         crit, critic_label = critique(ctx, topic, ev, s, rules)
         scores = {k: float(v) for k, v in (crit.get("scores") or {}).items()}
@@ -181,7 +187,8 @@ def run(ctx: Ctx) -> None:
         # knows both what failed and the measurable bar it must reach.
         notes = brief
 
-    assert best is not None
+    if best is None:  # every attempt came back empty: provider trouble, so keep the topic and resume later
+        raise StopRun("The script writer returned no usable script in any attempt; try again later")
     _, s, gate = best
     gate.details["attempts"] = reviews
     ep.write("script_review.json", {

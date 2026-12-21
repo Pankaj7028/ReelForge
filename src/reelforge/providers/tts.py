@@ -23,10 +23,14 @@ class TTSResult:
     model: str
     cost_inr: float = 0.0
     realistic: bool = True  # realistic synthetic voice -> AI disclosure required
+    speed: float = 1.0  # speaking-rate multiplier actually applied
+    adjustable: bool = False  # provider honours `speed` (so pace can be corrected without rewriting)
 
 
 class TTSProvider:
     name = "base"
+    supports_speed = False
+    speed = 1.0  # multiplier on the configured rate, set per call by synthesize()
 
     def available(self) -> bool:
         return True
@@ -37,6 +41,7 @@ class TTSProvider:
 
 class SarvamTTS(TTSProvider):
     name = "sarvam"
+    supports_speed = True
     URL = "https://api.sarvam.ai/text-to-speech"
 
     def __init__(self, budget: Budget | None, episode_id: str = "") -> None:
@@ -63,7 +68,7 @@ class SarvamTTS(TTSProvider):
         if len(text) > 2500:
             raise ProviderError(self.name, "text longer than 2500 characters")
         body = {"text": text, "language_code": self.lang, "speaker": self.speaker, "model": self.model,
-                "pace": self.pace, "speech_sample_rate": self.rate}
+                "pace": round(min(max(self.pace * self.speed, 0.5), 2.0), 3), "speech_sample_rate": self.rate}
         r = httpx.post(self.URL, json=body, headers={"api-subscription-key": key}, timeout=120)
         if r.status_code != 200:
             raise ProviderError(self.name, f"HTTP {r.status_code}: {r.text[:300]}", retriable=r.status_code >= 500)
@@ -78,6 +83,7 @@ class SarvamTTS(TTSProvider):
 
 class KokoroTTS(TTSProvider):
     name = "kokoro"
+    supports_speed = True
 
     def __init__(self) -> None:
         cfg = get_config()
@@ -98,7 +104,7 @@ class KokoroTTS(TTSProvider):
         from kokoro_onnx import Kokoro
 
         k = Kokoro(str(self.dir / "kokoro-v1.0.onnx"), str(self.dir / "voices-v1.0.bin"))
-        samples, sr = k.create(text, voice=self.voice, speed=1.0, lang="en-us")
+        samples, sr = k.create(text, voice=self.voice, speed=min(max(self.speed, 0.5), 2.0), lang="en-us")
         sf.write(str(out), samples, sr)
         return TTSResult(out, self.name, self.voice, "kokoro-82m")
 
@@ -141,6 +147,7 @@ class MacSayTTS(TTSProvider):
     """macOS built-in `say` voice (e.g. 'Rishi', Indian English). Always available on a Mac; demo quality."""
 
     name = "say"
+    supports_speed = True
 
     def __init__(self) -> None:
         cfg = get_config()
@@ -156,7 +163,7 @@ class MacSayTTS(TTSProvider):
         with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
             f.write(text)
             txt = f.name
-        base = ["say", "-r", str(self.rate), "-o", str(out), "--file-format=WAVE", "--data-format=LEI16@24000",
+        base = ["say", "-r", str(int(self.rate * self.speed)), "-o", str(out), "--file-format=WAVE", "--data-format=LEI16@24000",
                 "-f", txt]
         used = self.voice
         cp = subprocess.run(base[:1] + ["-v", self.voice] + base[1:], capture_output=True, text=True, timeout=180) \
@@ -188,8 +195,16 @@ def tts_chain(budget: Budget | None, episode_id: str = "") -> list[TTSProvider]:
     return [registry[n]() for n in cfg.p("tts.chain", ["sarvam", "kokoro", "say", "sapi"]) if n in registry]
 
 
+def primary_voice_key(budget: Budget | None, episode_id: str = "") -> str | None:
+    """'provider:voice' of the narrator that will be tried first (key for the learned speaking speed)."""
+    for prov in tts_chain(budget, episode_id):
+        if prov.available():
+            return f"{prov.name}:{getattr(prov, 'speaker', None) or getattr(prov, 'voice', None) or 'default'}"
+    return None
+
+
 def synthesize(text: str, out: Path, budget: Budget | None, episode_id: str = "",
-               exclude: set[str] | None = None) -> TTSResult:
+               exclude: set[str] | None = None, speed: float = 1.0) -> TTSResult:
     errors = []
     for prov in tts_chain(budget, episode_id):
         if exclude and prov.name in exclude:
@@ -197,8 +212,10 @@ def synthesize(text: str, out: Path, budget: Budget | None, episode_id: str = ""
         if not prov.available():
             continue
         try:
+            prov.speed = speed if prov.supports_speed else 1.0
             res = prov.synthesize(text, out)
-            log.info("Voice synthesised with %s (%s)", prov.name, res.voice)
+            res.speed, res.adjustable = prov.speed, prov.supports_speed
+            log.info("Voice synthesised with %s (%s, speed %.2f)", prov.name, res.voice, res.speed)
             return res
         except ProviderError as e:
             log.warning("TTS %s failed: %s", prov.name, e)

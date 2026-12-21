@@ -3,6 +3,7 @@
 
 llm:
   usd_inr: 100                 # conservative ₹/$ for the budget ledger (bank forex fees included)
+  max_output_tokens: 6000      # cap per OpenRouter call; without it OpenRouter reserves credit for 65k tokens (HTTP 402)
   roles:
     writer: [gemini, groq, openrouter, ollama]      # research extraction, packaging, ideas (free)
     critic: [groq, gemini, openrouter, ollama]      # topic/storyboard reviews (free)
