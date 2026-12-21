@@ -11,8 +11,8 @@ llm:
     # Premium script quality - the part viewers actually notice. Entry syntax: provider or "provider:model".
     # Paid entries are charged to the budget and skipped automatically when the budget guard goes free-only.
     # Without an OPENROUTER_API_KEY these fall through to the free models listed after them.
-    script_writer: ["openrouter:anthropic/claude-sonnet-5.5", gemini, groq]
-    script_critic: ["openrouter:openai/gpt-6.2-sol", groq, gemini]     # different family = independent review
+    script_writer: [groq, "openrouter:anthropic/claude-sonnet-5.5", gemini]
+    script_critic: [groq, "openrouter:openai/gpt-6.2-sol", gemini]     # different family = independent review
     storyboard: [gemini, groq, openrouter, ollama]  # optional upgrade: put "openrouter:anthropic/claude-sonnet-5.5" first
   prices_usd_per_m:            # [input, output] fallback when the API doesn't report cost (OpenRouter does)
     anthropic/claude-sonnet-5.5: [2, 10]
